@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>RoomTwin · 室内漫游</title>
 <link rel="icon" href="data:,">
-<link rel="modulepreload" href="./tour.min.js?v=85d5754cf377">
+<link rel="modulepreload" href="./tour.min.js?v=69046bffe553">
 <style>*{box-sizing:border-box}
 :root{--space:max(22px,env(safe-area-inset-top));--pad:max(24px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:max(24px,env(safe-area-inset-bottom));--aqua:#a5eddb;--panel:#181d1bd6;color-scheme:dark}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,system-ui,"PingFang SC",sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:#e6e3d9}
@@ -270,7 +270,7 @@ body.paired #closeFilm{border-radius:50%;width:29px;height:29px}
  <div role="status" id="notice" hidden></div>
 </div>
 <button id="restore" hidden></button>
-<div id="loading" data-daylight="./baked/sunlight-2048-2240-589995-1454125136.webp" data-size="1402654"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m3 9 13-7 13 7v14l-13 7-13-7zM3 9l13 7 13-7M16 16v14"/><path d="m9 26.1 0-9.7 7 3.8 7-3.8v9.7"/></svg><strong>RoomTwin</strong><div class="startup">
+<div id="loading" data-materials="./assets/surfaces-5291aac85166.bin" data-material-bytes="3140184" data-daylight="./baked/sunlight-2048-2240-589995-1454125136.webp" data-size="1402654"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m3 9 13-7 13 7v14l-13 7-13-7zM3 9l13 7 13-7M16 16v14"/><path d="m9 26.1 0-9.7 7 3.8 7-3.8v9.7"/></svg><strong>RoomTwin</strong><div class="startup">
  <div class="meter" role="progressbar" aria-label="漫游加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
  <div class="caption"><span id="status" role="status">正在载入漫游</span><span id="percent">0%</span></div>
  <button id="retry" hidden>重新加载</button>
@@ -279,7 +279,9 @@ body.paired #closeFilm{border-radius:50%;width:29px;height:29px}
  const get=id=>document.getElementById(id)
  const panel=get('loading'),meter=panel.querySelector('.meter'),bar=meter.firstElementChild
  const status=get('status'),pct=get('percent'),retry=get('retry')
- const url=panel.dataset.daylight
+ const url=panel.dataset.daylight,materials=panel.dataset.materials
+ const expected=Number(panel.dataset.size||0)+Number(panel.dataset.materialBytes||0)
+ let received=0
  let bytes=0,stage=0,done=false,failed=false
  const paint=(n,text)=>{
    if(status.textContent!==text)status.textContent=text
@@ -291,24 +293,24 @@ body.paired #closeFilm{border-radius:50%;width:29px;height:29px}
  const update=(step=stage)=>{
    if(done||failed)return
    stage=Math.max(stage,step)
-   const labels=['正在下载漫游资源','正在搭建房间','正在布置家具','正在载入光照','正在计算室内反射','正在绘制玄关','可以进入了']
+   const labels=['正在下载漫游资源','正在搭建房间','正在布置家具',materials?'正在载入光照与实拍材质':'正在载入光照','正在计算室内反射','正在绘制玄关','可以进入了']
    const weights=url?[3,16,25,31,85,94,100]:[5,25,43,60,85,94,100]
    paint(weights[stage]+(url&&stage<4?Math.round(bytes*51):0),labels[stage])
    if(stage===6){done=true;clearTimeout(slow)}
  }
- async function preload(){
-   const r=await fetch(url)
-   if(!r.ok)throw Error('Daylight '+r.status)
-   const total=Number(r.headers.get('Content-Length'))||Number(panel.dataset.size)
-   if(!r.body||!total)return r.blob()
+ async function preload(src,size){
+   const r=await fetch(src)
+   if(!r.ok)throw Error('Asset '+r.status)
+   if(!r.body||!expected)return r.blob()
    const reader=r.body.getReader(),chunks=[]
    let length=0
    while(true){
      const {value,done}=await reader.read()
      if(done)break
      chunks.push(value);length+=value.length
-     bytes=Math.min(1,length/total);update()
+     received+=value.length;bytes=Math.min(1,received/expected);update()
    }
+   if(size && length!==Number(size))throw Error('Incomplete download')
    return new Blob(chunks,{type:r.headers.get('Content-Type')||'image/png'})
  }
  function fail(message){
@@ -321,12 +323,13 @@ body.paired #closeFilm{border-radius:50%;width:29px;height:29px}
  window.addEventListener('error',e=>{if(e.target?.type==='module')fail()},true)
  const slow=setTimeout(()=>{if(!done&&!failed)retry.hidden=false},20000)
  update()
- const light=url?preload().catch(()=>null):null
- return {light,update,fail,restore(text){
+ const light=url?preload(url,panel.dataset.size).catch(()=>null):null
+ const appearance=materials?preload(materials,panel.dataset.materialBytes).catch(()=>null):null
+ return {light,appearance,update,fail,restore(text){
    done=failed=false;retry.hidden=true;paint(60,text)
  }}
 })()
 </script>
-<script type="module" src="./tour.min.js?v=85d5754cf377"></script>
+<script type="module" src="./tour.min.js?v=69046bffe553"></script>
 </body>
 </html>

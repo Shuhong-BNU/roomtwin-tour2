@@ -23,7 +23,7 @@ Move any of 21 furniture groups. Select **Original** to compare layouts or **Res
 
 ## What the model captures
 
-COLMAP recovered 314 camera poses. Multiple views informed the walls, doorways and furniture. Three.js renders the scene with precomputed lighting. This public edition uses procedural decoration and scenery. The model leaves the entry wall blank to avoid inaccurate map reproductions. The footage shows the original wall.
+COLMAP recovered 314 camera poses. Multiple views informed the walls, doorways and furniture. Three.js renders the scene with precomputed lighting. The web and local editions share the same view-dependent projection, surface color correction and 25 photographic textures. For each view the renderer selects up to seven of 235 samples and tests depth to reject occluded surfaces. The 3D model fills gaps in the footage. Arranging furniture pauses projection to avoid transferring colors from the old layout. The model leaves the entry wall blank to avoid inaccurate map reproductions. The footage shows the original wall.
 
 Dimensions assume roughly 60 cm floor tiles. Hidden surfaces, furniture backs, the landing and parts of the outdoor views are inferred. Do not use these estimates for construction or custom furniture.
 
@@ -35,6 +35,6 @@ The repository contains a ready-to-serve static site. Use a WebGL 2 browser with
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local tour](http://127.0.0.1:8000/). The app and daylight texture load in parallel. The progress bar reflects downloaded data and rendering stages. The roughly 35 MB video loads only when you open Footage. If startup fails, check connectivity and hardware acceleration, then retry.
+Open [the local tour](http://127.0.0.1:8000/). The app, daylight and material textures load in parallel. Projection samples stream in groups as you look around. The progress bar reflects downloaded data and rendering stages. The roughly 35 MB video loads only when you open Footage. If startup fails, check connectivity and hardware acceleration, then retry.
 
 [Version history](https://github.com/Shuhong-BNU/roomtwin-tour2/tags) · [Three.js license](vendor/THREE-LICENSE.txt)
