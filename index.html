@@ -89,11 +89,10 @@ p{font-size:13.5px;line-height:1.72;margin:0;color:#e5e8e6}
 #loading strong{font-weight:610;letter-spacing:-.75px;font-size:21px}
 #loading .startup{width:min(252px,74vw);margin-top:13px;text-align:center}
 #loading .meter{height:5px;border-radius:8px;background:#343c3721;overflow:hidden}
-#loading .meter i{display:block;height:100%;background:#287865;border-radius:inherit;transform:scaleX(0);transform-origin:left;transition:transform .24s ease-out}
+#loading .meter i{display:block;height:100%;background:#287865;border-radius:inherit;transform:scaleX(0);transform-origin:left}
 #loading .caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px;color:#536059;font-size:13px}
 #percent{color:#235b4e;font-weight:600;font-variant-numeric:tabular-nums}
 #retry{margin:14px auto 0;padding:0 18px;background:#254c41;color:white;border-radius:14px}
-@media(prefers-reduced-motion:reduce){#loading .meter i{transition:none}}
 #loading.done{opacity:0;pointer-events:none}
 @media (max-width:1000px){
  .pair svg{display:none}
