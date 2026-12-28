@@ -337,7 +337,7 @@ function bind(){
    stop();drag=null;pointers.clear()
    film.independent()
    survey?.release();gloss.release();lens.release();probes.target.dispose()
-   $('status').textContent=t('正在恢复三维画面…','Restoring the 3D view…')
+   window.startup.restore(t('正在恢复三维画面…','Restoring the 3D view…'))
    $('loading').hidden=false
    $('loading').classList.remove('done')
  })
@@ -472,7 +472,9 @@ function draw(){
  if(mode!=='plan')show(activeCamera())
  atlas.draw(pos,room,en,editor.selected)
  if(first){
-   first=false;$('loading').classList.add('done')
+   first=false
+   window.startup.update(6)
+   requestAnimationFrame(()=>{if(!contextLost)$('loading').classList.add('done')})
    setTimeout(()=>{if(!contextLost)$('loading').hidden=true},400)
  }
 }
@@ -486,10 +488,14 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 async function run(){
+ window.startup.update(1)
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
  config=await fetch('./tour.json').then(r=>r.json())
  ;[lights,track]=await Promise.all([create(config,refresh),getTrack(config)])
+ window.startup.update(4)
+ await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
  probes=captureInteriors(renderer,lights.shared)
+ window.startup.update(5)
  survey=track?.key===lights.key&&track.observed?projector(track,lights.shared,refresh):null
  gloss=reflections(renderer,lights.shared)
  fanMotor=fan()
@@ -505,5 +511,5 @@ async function run(){
 }
 run().catch(err=>{
  console.error(err)
- $('status').textContent='无法启动三维漫游。请开启硬件加速后重新载入。 WebGL 2 required.'
+ window.startup.fail(err instanceof TypeError?'资源加载失败，请检查网络后重试':'无法启动三维漫游，请检查 WebGL 2 和硬件加速。')
 })

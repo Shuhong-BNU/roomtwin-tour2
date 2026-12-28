@@ -8,12 +8,6 @@ function charge(g,x,y,d,color){
  cylinder(g,x,y+.071,d,.029,.005,0xe5deca)
 }
 function decor(){
- const gray=mat(0xb5b2ab,.52)
- for(const [key,d] of [['world',1.76],['china',2.62]]){
-   box(home,-.662,1.605,d,.005,.593,.84,0xe5e4db)
-   photo(home,key,-.658,1.605,d,.839,.59,P)
-   for(const pos of [-.397,.397])cylinder(home,-.656,1.877,d+pos,.0045,.005,gray,P,.004,10)
- }
  photo(home,'knot',-.626,1.657,4.982,.65,1.32,P)
  photo(home,'tvFu',2.554,1.66,5.17,.461,.461,-P)
  photo(home,'diningPrint',2.554,1.70,2.04,.296,.398,-P)

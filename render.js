@@ -134,21 +134,26 @@ function outdoors(config){
  box(outside,0,-23,0,140,.4,160,basic(0xb6c591))
 }
 async function lightmap(key,type='sunlight'){
- const t=await loader.loadAsync('./baked/'+type+'-'+key+'.png')
+ const early=type==='sunlight'?await window.startup.light:null
+ const url=early?URL.createObjectURL(early):'./baked/'+type+'-'+key+'.png'
+ let t
+ try{t=await loader.loadAsync(url)}finally{if(early)URL.revokeObjectURL(url)}
  t.colorSpace=T.NoColorSpace;t.flipY=false
  t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false
  return t
 }
 export async function create(config,refresh){
  make()
+ window.startup.update(2)
  const layout=layOut(),sh=shaders()
  const lightPromise=lightmap(layout.key).then(t=>{
    sh.shared.bounce.value=t;sh.shared.baked.value=1
- }).catch(()=>{console.warn('Daylight preview',layout.key)})
+ })
  batching(layout,sh)
  landing()
  outdoors(config)
  scene.add(new T.HemisphereLight(0xfffdfa,0xd4c3af,2.61))
+ window.startup.update(3)
  await Promise.all([lightPromise,surfaces(config,layout.key,sh.shared)])
  scene.updateMatrixWorld(true)
  const daylight=sh.shared.bounce.value

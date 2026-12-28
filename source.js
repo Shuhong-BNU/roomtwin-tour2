@@ -67,32 +67,6 @@ function charm(c,x,y,r){
  mark(c,x,y,r*.32,'#bc321d','#f7d075',r*.056)
 }
 function art(key){
- if(key==='world'||key==='china')return illustration(720,500,(c,w,h)=>{
-   const rand=seeded(key==='world'?812:199)
-   c.fillStyle='#efe9d9';c.fillRect(0,0,w,h)
-   c.fillStyle=key==='world'?'#87b6d1':'#d3dcc3';c.fillRect(18,22,w-36,h-40)
-   const colors=['#e8b5a0','#d5ce8a','#b5c884','#c1d2b6','#d6adb8','#e1bea2','#efcd86']
-   const islands=key==='world'?[[153,135,111,67],[197,213,58,31],[247,272,67,50],[238,343,36,73],[358,143,53,38],[371,238,67,91],[477,144,133,63],[510,213,89,37],[581,352,55,37]]:[[272,231,190,95],[440,248,121,116],[538,102,68,59],[478,154,84,46]]
-   for(const [x,y,a,b] of islands){
-     c.save();c.beginPath()
-     for(let j=0;j<48;j++){
-       const u=j*Math.PI/24,k=.77+rand()*.39
-       c.lineTo(x+a*k*Math.cos(u),y+b*k*Math.sin(u))
-     }
-     c.closePath();c.clip();c.fillStyle=colors[Math.floor(rand()*colors.length)]
-     c.fillRect(x-a*1.22,y-b*1.22,a*2.44,b*2.44)
-     for(let j=0;j<23;j++)mark(c,x+(rand()-.5)*a*2,y+(rand()-.5)*b*2,b*(.11+rand()*.31),colors[Math.floor(rand()*colors.length)],'#a59583',.84)
-     c.restore()
-   }
-   c.strokeStyle='#76888855';c.lineWidth=1
-   for(let i=0;i<19;i++){
-     c.beginPath();c.moveTo(19+i*38,22);c.lineTo(19+i*38,h-18);c.stroke()
-     if(i<13){c.beginPath();c.moveTo(18,23+38*i);c.lineTo(w-18,23+38*i);c.stroke()}
-   }
-   for(let i=0;i<480;i++){
-     c.fillStyle='#384b665f';c.fillRect(30+rand()*647,29+rand()*424,rand()*19,1.9)
-   }
- })
  if(key==='entry')return illustration(400,880,c=>{
    for(let i=0;i<3;i++){
      const x=24+i*174

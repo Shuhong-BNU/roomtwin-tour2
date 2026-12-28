@@ -7,7 +7,214 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>RoomTwin · 室内漫游</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./interface.css">
+<link rel="modulepreload" href="./tour.min.js?v=85d5754cf377">
+<style>*{box-sizing:border-box}
+:root{--space:max(22px,env(safe-area-inset-top));--pad:max(24px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:max(24px,env(safe-area-inset-bottom));--aqua:#a5eddb;--panel:#181d1bd6;color-scheme:dark}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,system-ui,"PingFang SC",sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;background:#e6e3d9}
+[hidden]{display:none!important}
+canvas{display:block;outline:none;touch-action:none}
+#view,#diagram,#hud{position:absolute;inset:0;width:100%;height:100%}
+#view{cursor:grab}
+#view:active{cursor:grabbing}
+#diagram,#hud{pointer-events:none}
+body[data-mode="walk"] #hud{background:linear-gradient(to bottom,#140e091a,transparent 21%,transparent 74%,#17110d21)}
+body:not([data-mode="walk"]){background-color:#dedfd9;background-image:radial-gradient(#323b371f .65px,transparent .8px),radial-gradient(ellipse at 45% 33%,#f9f9f4,#d0d4cd);background-size:14px 14px,auto}
+body[data-mode="doll"] #view{filter:drop-shadow(15px 22px 19px #333c334f) drop-shadow(3px 4px 4px #38403622)}
+body[data-mode="plan"] #view{opacity:0;cursor:crosshair}
+body[data-mode="plan"] #diagram{filter:drop-shadow(4px 8px 16px #24332c28)}
+.glass,#restore{background:var(--panel);border:1px solid #ffffff29;border-radius:17px;box-shadow:0 7px 26px #12140f21,0 1px 3px #12140f12;backdrop-filter:blur(19px) saturate(125%);-webkit-backdrop-filter:blur(19px) saturate(125%);pointer-events:auto}
+button{background:none;border:0;color:inherit;font:inherit;font-size:14px;font-weight:530;display:flex;align-items:center;gap:8px;justify-content:center;cursor:pointer;padding:0 12px;height:38px;border-radius:11px;white-space:nowrap;transition:background .16s,color .16s;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:-1px}
+button:disabled{opacity:.36;cursor:default}
+button svg{height:19px;width:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+@media(hover:hover){button:hover:not(:disabled){background:#fff2}}
+button.on{background:#fff2;color:var(--aqua)}
+header{position:absolute;top:var(--space);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;gap:8px}
+.location,.tools,.shelf,#modes{display:flex;align-items:center;padding:5px;gap:2px}
+.location{padding-left:14px;gap:8px}
+.logo{width:27px}
+.name{font-size:17px;letter-spacing:-.55px;font-weight:610}
+.line{height:17px;width:1px;background:#ffffff43;margin:0 5px}
+#where{margin-left:-8px;gap:6px}#where svg,#objects svg{width:16px}
+#lang,#full,#info{padding:0 9px}#lang{font-size:13px;font-weight:650}
+#places{position:absolute;top:calc(var(--space) + 59px);left:var(--pad);display:grid;grid-template-columns:repeat(2,minmax(88px,1fr));gap:2px;padding:7px;max-height:calc(100% - 105px);overflow:auto;z-index:3}
+#places button,#choices button{justify-content:flex-start}#places button span{font-weight:400;color:#fff9;font-size:11px;font-variant-numeric:tabular-nums}
+.dock{position:absolute;bottom:var(--foot);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px}
+#modes{border-radius:19px;padding:6px;gap:3px}
+#modes button{height:41px;border-radius:13px;padding:0 15px}
+#modes .on,#modes .on:hover{background:#f6f6f1;color:#182420}
+#modes #edit.on,#follow.on{background:var(--aqua);color:#112e26}
+#tip,#notice{font-size:13px;letter-spacing:.14px;text-shadow:0 1px 4px #0004;background:#141715a8;backdrop-filter:blur(16px);border-radius:30px;padding:9px 16px;white-space:nowrap;transition:opacity .48s;pointer-events:none;text-align:center;line-height:1.45}
+#notice{position:absolute;top:calc(var(--space) + 64px);left:50%;transform:translateX(-50%);z-index:5;background:#152d29e6}
+.dock #tip:empty{display:none}
+#map{position:absolute;bottom:var(--foot);left:var(--pad);padding:0;width:114px;height:146px;border-radius:19px;background:#151a19a6}
+#mini{width:100%;height:100%;pointer-events:none}
+#expand{position:absolute;bottom:6px;right:8px;display:flex}
+#expand svg{width:14px;height:14px}
+#right,#restore{position:absolute;bottom:var(--foot);right:var(--pad)}
+#right{display:grid;gap:10px;justify-items:end}
+#zoom{padding:3px}
+#zoom button,#quiet,#restore{width:41px;height:41px;padding:0;pointer-events:auto}
+#quiet,#restore{border-radius:50%;background:#151a1999}
+#restore{opacity:.28}
+#restore:hover,#restore:focus{opacity:1}
+#stick{display:none;position:absolute;bottom:calc(var(--foot) + 72px);left:24px;width:102px;height:102px;border-radius:50%;border:1px solid #fffa;background:#12131538;touch-action:none;align-items:center;justify-content:center;pointer-events:auto}
+#stick div{background:#fff9;border-radius:50%;width:41px;height:41px;box-shadow:0 2px 8px #0002}
+#film{position:absolute;top:calc(var(--space) + 61px);right:var(--pad);overflow:hidden;width:min(31vw,calc((100dvh - 320px)*.566),388px);min-width:152px;z-index:2}
+.titlebar,.transport,.pair{display:flex;align-items:center;justify-content:space-between}
+.titlebar{padding:4px 5px 4px 14px;font-size:13px}
+.titlebar button,.transport button{width:32px;height:32px;padding:0}
+#match{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#film video{width:100%;display:block;aspect-ratio:720/1272;object-fit:contain;background:#171a19;max-height:calc(100dvh - 305px);cursor:pointer}
+.transport{padding:4px 12px 2px 6px;gap:6px}
+#seek{min-width:0;flex:1;margin:0;cursor:pointer;accent-color:var(--aqua);height:4px}
+#clock{font-size:11px;font-variant-numeric:tabular-nums}
+.pair{padding:2px 8px 8px;gap:5px}
+.pair button{flex:1 0 0;background:#fff2;border-radius:10px;padding:0 6px;height:34px;font-size:12px;gap:6px}
+.pair svg{width:16px}
+#editBar{max-width:94vw}
+.shelf{justify-content:center}
+.shelf button{font-size:13px;padding:0 9px}
+#objects{min-width:100px;justify-content:space-between}
+#choices{max-height:min(40vh,290px);padding:6px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-top:1px solid #fff3}
+#choices button{font-size:13px;padding:0 9px;white-space:normal;text-align:left}
+#about{margin:auto;padding:19px 24px 22px;max-width:min(92vw,468px);max-height:86dvh;color:white;background:#1b2322f2;overflow:auto}
+#about::backdrop{background:#0e100f58;backdrop-filter:blur(4px)}
+#about .titlebar{padding:0}
+h2{font-size:19px;font-weight:610;margin:0}
+h3{font-size:14px;font-weight:620;margin:17px 0 4px;color:var(--aqua)}
+p{font-size:13.5px;line-height:1.72;margin:0;color:#e5e8e6}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#e6e3d9;color:#343c37;gap:12px;transition:opacity .35s}
+#loading .logo{width:44px}
+#loading strong{font-weight:610;letter-spacing:-.75px;font-size:21px}
+#loading .startup{width:min(252px,74vw);margin-top:13px;text-align:center}
+#loading .meter{height:5px;border-radius:8px;background:#343c3721;overflow:hidden}
+#loading .meter i{display:block;height:100%;background:#287865;border-radius:inherit;transform:scaleX(0);transform-origin:left;transition:transform .24s ease-out}
+#loading .caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px;color:#536059;font-size:13px}
+#percent{color:#235b4e;font-weight:600;font-variant-numeric:tabular-nums}
+#retry{margin:14px auto 0;padding:0 18px;background:#254c41;color:white;border-radius:14px}
+@media(prefers-reduced-motion:reduce){#loading .meter i{transition:none}}
+#loading.done{opacity:0;pointer-events:none}
+@media (max-width:1000px){
+ .pair svg{display:none}
+ .pair button{font-size:12px;padding:0 4px}
+ #film{min-width:172px}
+ #map{width:94px;height:126px}
+ #modes button{padding:0 11px}
+}
+@media (pointer:coarse),(max-width:700px){
+ :root{--space:max(12px,env(safe-area-inset-top));--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:max(14px,env(safe-area-inset-bottom))}
+ body[data-mode="walk"] #stick{display:flex}
+ body:not([data-mode="walk"]) #map{display:none}
+ .name{display:none}
+ #places,#film{top:calc(var(--space) + 54px)}
+ #film{min-width:152px;max-width:44vw}
+ #map{bottom:calc(var(--foot) + 73px);left:auto;right:var(--pad);width:84px;height:111px}
+ body.film #map,body.editing #map{display:none}
+ .logo{width:23px}
+ .location,.tools{padding:3px}.location{padding-left:10px;gap:4px}
+ #where{margin-left:-4px}
+ button{padding:0 8px;font-size:13px;gap:6px}
+ #lang,#full,#info{padding:0 7px}
+ .line{margin:0 3px}
+ #right{bottom:calc(var(--foot) + 74px)}
+ body[data-mode="walk"] #right{display:none}
+ #quiet{display:none}
+ #zoom button{width:32px;height:34px}
+ #modes{padding:5px;gap:1px;max-width:calc(100vw - 18px)}
+ #modes button{padding:0 10px}
+ #tip{font-size:12px;white-space:normal;width:max-content;max-width:calc(100vw - 90px);border-radius:13px}
+ body[data-mode="walk"]:not(.editing) #tip{position:absolute;bottom:182px}
+ body[data-mode="walk"].film:not(.editing) #tip{display:none}
+ #notice{font-size:12px;top:calc(var(--space) + 53px);max-width:93vw;white-space:normal;width:max-content}
+ .shelf button{font-size:12px;padding:0 7px}
+ #choices button{font-size:12px}
+}
+@media (max-width:540px){
+ #modes{width:min(94vw,394px);padding:5px}
+ #modes button{height:47px;padding:0 7px;font-size:11px;font-weight:520;gap:2px;flex:1;flex-direction:column;min-width:0}
+ #modes button svg{width:18px;height:18px}
+ #editBar{width:94vw}
+ .shelf{gap:2px;padding:4px}
+ .shelf button{flex:1;gap:2px;flex-direction:column;font-size:10.5px;padding:0 2px;height:44px;white-space:normal}
+ .shelf #objects{flex:2.3;flex-direction:row;min-width:72px;font-size:12px;padding-left:8px;text-align:left;justify-content:center}
+ .shelf button svg{height:17px}
+ .pair button{font-size:11px}
+ #match{font-size:11px}
+ #film .titlebar{padding:2px 4px 2px 10px}
+ #film video{max-height:47dvh}
+ body[data-mode="plan"].editing #zoom{display:none}
+ body[data-mode="doll"].editing #right{bottom:calc(var(--foot) + 185px)}
+ body.editing:has(#choices:not([hidden])) #right{display:none}
+ :lang(en) #movie span{display:none}
+}
+@media (max-width:375px){#movie span{display:none}.location{padding-left:8px}#lang,#full,#info{padding:0 5px}.tools{gap:0}}
+@media (max-height:560px){
+ :root{--space:max(8px,env(safe-area-inset-top));--foot:max(9px,env(safe-area-inset-bottom))}
+ #film{top:calc(var(--space) + 50px);min-width:145px;width:145px}
+ #film video{max-height:calc(100dvh - 198px)}
+ #film .titlebar,.transport{padding-top:0;padding-bottom:0}
+ #map{display:none}
+ #tip{display:none}
+ #stick{bottom:var(--foot);left:var(--pad);width:90px;height:90px}
+ #right{bottom:var(--foot)}
+ .dock{gap:5px}
+ #modes,.shelf{padding:3px}
+ #modes button,.shelf button{height:34px}
+ #choices{max-height:calc(100dvh - 185px)}
+ #places{top:calc(var(--space) + 54px);max-height:calc(100% - 72px)}
+ #quiet{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#modelBadge{display:none}
+body.paired{background:radial-gradient(ellipse at 50% 45%,#38413e,#1b211f)}
+body.paired #map,body.paired #stick,body.paired #quiet,body.paired #tip{display:none}
+body.paired #view,body.paired #film{position:absolute;inset:auto;top:var(--frame-top);width:var(--frame-width);min-width:0;max-width:none;height:var(--frame-height);border-radius:13px;box-shadow:0 10px 32px #03060547}
+body.paired #view{right:calc(50% + 6px);cursor:pointer}
+body.paired #film{left:calc(50% + 6px);border:none;background:none;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.paired #film video{border-radius:13px;width:100%;height:100%;max-height:none}
+body.paired .transport,body.paired .pair{position:absolute;right:0;top:calc(100% + 10px);width:calc(200% + 12px);background:#171b1bdb;border-radius:15px 15px 0 0;padding:5px 13px 4px;gap:12px}
+body.paired .pair{top:calc(100% + 51px);padding:0 12px 10px;border-radius:0 0 15px 15px}
+body.paired .pair button{height:31px;font-size:13px;gap:6px}
+body.paired .pair svg{display:block}
+body.paired #film .titlebar{position:absolute;top:6px;left:6px;right:6px;padding:0}
+body.paired #match,body.paired #closeFilm,body.paired #modelBadge{border-radius:10px;background:#121b19ad;color:#fff;backdrop-filter:blur(10px)}
+body.paired #match,body.paired #modelBadge{line-height:28px;font-size:12px;padding:0 10px}
+body.paired #modelBadge{display:block;position:absolute;left:calc(50% + 2px - var(--frame-width));top:calc(var(--frame-top) + 8px)}
+body.paired #closeFilm{border-radius:50%;width:29px;height:29px}
+@media(max-height:560px){body.paired .dock{display:none}body.paired .pair button{font-size:11px}body.paired .pair svg{display:none}}
+@media(max-width:541px),(max-height:560px){body.paired #match,body.paired #modelBadge{font-size:10px;line-height:22px;padding:0 7px}}
+@media(pointer:coarse),(max-width:700px){
+ body.editing[data-mode="walk"] #stick{width:82px;height:82px;bottom:calc(var(--foot) + 168px);left:var(--pad)}
+ body.editing:has(#choices:not([hidden])) #stick{display:none}
+}
+@media(max-height:560px){body.editing[data-mode="walk"] #stick{bottom:var(--foot)}}
+@media (max-height:680px) and (max-width:420px) {
+ body.editing #tip{display:none}
+ body.editing[data-mode="walk"] #stick{bottom:calc(var(--foot) + 126px)}
+}
+@media (max-height:560px) and (min-width:580px) {
+ .tools #movie span{display:none}
+ body.film:not(.paired)[data-mode="walk"] .dock{left:calc(50% - 32px)}
+ body[data-mode="walk"] #modes button{font-size:12px;padding:0 7px}
+ body:not([data-mode="walk"]) .dock{position:static;transform:none}
+ body:not([data-mode="walk"]) #modes{position:absolute;bottom:var(--foot);left:var(--pad);flex-direction:column;align-items:stretch;gap:3px;padding:6px;max-width:22vw}
+ body:not([data-mode="walk"]) #modes button{justify-content:flex-start;padding:0 9px;font-size:12px}
+ body:not([data-mode="walk"]) .dock .line{display:none}
+ body:not([data-mode="walk"]) #editBar{position:absolute;bottom:var(--foot);right:var(--pad);width:min(144px,23vw)}
+ body:not([data-mode="walk"]) .shelf{flex-direction:column;padding:5px;align-items:stretch}
+ body:not([data-mode="walk"]) .shelf button{font-size:12px;justify-content:flex-start;text-align:left;white-space:normal}
+ body:not([data-mode="walk"]) #objects{font-size:12px;justify-content:space-between;min-width:0}
+ body:not([data-mode="walk"]) #choices{position:absolute;bottom:0;right:calc(100% + 5px);width:min(310px,53vw);background:#141c1bf5;border-radius:13px;max-height:calc(100vh - 94px)}
+ body.editing #zoom{display:none}
+ .paired #match{max-width:calc(100% - 31px);font-size:10px}
+ body.paired #match{font-size:0}
+ body.paired #match:before{content:'实拍';font-size:10px}
+ :lang(en) body.paired #match:before{content:'Film'}
+ body.film:not(.paired)[data-mode="walk"] #modes button{padding:0 min(1vw,7px)}
+ body.film:not(.paired)[data-mode="walk"] #stick{bottom:calc(var(--foot) + 50px)}
+}
+</style>
 </head>
 <body data-mode="walk">
 <canvas id="view" tabindex="0" aria-label="室内漫游"></canvas>
@@ -64,7 +271,63 @@
  <div role="status" id="notice" hidden></div>
 </div>
 <button id="restore" hidden></button>
-<div id="loading"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m3 9 13-7 13 7v14l-13 7-13-7zM3 9l13 7 13-7M16 16v14"/><path d="m9 26.1 0-9.7 7 3.8 7-3.8v9.7"/></svg><strong>RoomTwin</strong><span id="status">正在载入家中的光线与陈设…</span></div>
-<script type="module" src="./walk.js"></script>
+<div id="loading" data-daylight="./baked/sunlight-2048-2240-589995-1454125136.webp" data-size="1402654"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m3 9 13-7 13 7v14l-13 7-13-7zM3 9l13 7 13-7M16 16v14"/><path d="m9 26.1 0-9.7 7 3.8 7-3.8v9.7"/></svg><strong>RoomTwin</strong><div class="startup">
+ <div class="meter" role="progressbar" aria-label="漫游加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+ <div class="caption"><span id="status" role="status">正在载入漫游</span><span id="percent">0%</span></div>
+ <button id="retry" hidden>重新加载</button>
+</div></div>
+<script>window.startup=(()=>{
+ const get=id=>document.getElementById(id)
+ const panel=get('loading'),meter=panel.querySelector('.meter'),bar=meter.firstElementChild
+ const status=get('status'),pct=get('percent'),retry=get('retry')
+ const url=panel.dataset.daylight
+ let bytes=0,stage=0,done=false,failed=false
+ const paint=(n,text)=>{
+   if(status.textContent!==text)status.textContent=text
+   if(pct.textContent===n+'%')return
+   pct.textContent=n+'%'
+   meter.setAttribute('aria-valuenow',n)
+   bar.style.transform='scaleX('+(n/100)+')'
+ }
+ const update=(step=stage)=>{
+   if(done||failed)return
+   stage=Math.max(stage,step)
+   const labels=['正在下载漫游资源','正在搭建房间','正在布置家具','正在载入光照','正在计算室内反射','正在绘制玄关','可以进入了']
+   const weights=url?[3,16,25,31,85,94,100]:[5,25,43,60,85,94,100]
+   paint(weights[stage]+(url&&stage<4?Math.round(bytes*51):0),labels[stage])
+   if(stage===6){done=true;clearTimeout(slow)}
+ }
+ async function preload(){
+   const r=await fetch(url)
+   if(!r.ok)throw Error('Daylight '+r.status)
+   const total=Number(r.headers.get('Content-Length'))||Number(panel.dataset.size)
+   if(!r.body||!total)return r.blob()
+   const reader=r.body.getReader(),chunks=[]
+   let length=0
+   while(true){
+     const {value,done}=await reader.read()
+     if(done)break
+     chunks.push(value);length+=value.length
+     bytes=Math.min(1,length/total);update()
+   }
+   return new Blob(chunks,{type:r.headers.get('Content-Type')||'image/png'})
+ }
+ function fail(message){
+   if(done)return
+   failed=true;clearTimeout(slow)
+   status.textContent=message||'资源加载失败，请检查网络后重试'
+   pct.hidden=meter.hidden=true;retry.hidden=false
+ }
+ retry.onclick=()=>location.reload()
+ window.addEventListener('error',e=>{if(e.target?.type==='module')fail()},true)
+ const slow=setTimeout(()=>{if(!done&&!failed)retry.hidden=false},20000)
+ update()
+ const light=url?preload().catch(()=>null):null
+ return {light,update,fail,restore(text){
+   done=failed=false;retry.hidden=true;paint(60,text)
+ }}
+})()
+</script>
+<script type="module" src="./tour.min.js?v=85d5754cf377"></script>
 </body>
 </html>
