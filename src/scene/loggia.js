@@ -1,4 +1,4 @@
-import {T,PI,P,mat,wood,fabric,box,photo,cylinder,torus,tube,rod,group,solid,sphere,mesh,plane,pane,light,home,roof,outside,seeded,movable} from './kit.js'
+import {T,PI,P,mat,wood,fabric,box,photo,cylinder,torus,tube,rod,group,solid,sphere,mesh,plane,pane,light,home,roof,outside,seeded,movable} from '../render/kit.js'
 const bamboo=wood(0x994c24),lacquer=wood(0x893d1e),rattan=mat(0x824121,.59,0,'cane')
 const metal=mat(0xbbb8ad,.25,.73),black=mat(0x363739,.27,.73)
 function curtain(g,x,d,w,h,side,c,pleats=7,tied=false,yellow=false){

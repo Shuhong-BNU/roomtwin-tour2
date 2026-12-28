@@ -1,4 +1,4 @@
-import {T} from './kit.js'
+import {T} from '../render/kit.js'
 import {$,button,pressed,notice} from './controls.js'
 
 // Matching is bidirectional. Free navigation seeks the closest recovered pose

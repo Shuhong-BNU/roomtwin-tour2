@@ -1,8 +1,8 @@
-import {textureFromPack} from './assets.js'
-import {T,paintings} from './kit.js'
-import {bamboo} from './varnish.js'
+import {textureFromPack} from '../render/assets.js'
+import {T,paintings} from '../render/kit.js'
+import {bamboo} from '../render/varnish.js'
 export {footage} from './film.js'
-export {getTrack,projector,sourceUniforms,projectShader} from './projection.js'
+export {getTrack,projector,sourceUniforms,projectShader} from '../render/projection.js'
 const loader=new T.TextureLoader()
 
 function texture(name){

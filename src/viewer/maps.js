@@ -1,4 +1,4 @@
-import {T,roof,home,scene,outside,paintings,glass,emissive,spinners} from './kit.js'
+import {T,roof,home,scene,outside,paintings,glass,emissive,spinners} from '../render/kit.js'
 import {areas,rooms,walls,windows,footprints,furniture,fixed} from './plan.js'
 
 const names={

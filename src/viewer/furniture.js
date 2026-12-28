@@ -1,4 +1,4 @@
-import {T,home,scene} from './kit.js'
+import {T,home,scene} from '../render/kit.js'
 import {fixed,furniture,which,nearest,r} from './plan.js'
 
 // Each edit is stored as a centre and a quarter-turn relative to the surveyed

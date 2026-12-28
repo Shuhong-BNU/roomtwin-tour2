@@ -1,6 +1,6 @@
-import * as T from './vendor/three.module.js'
-import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js'
-import {fixed,furniture,footprints,walls,windows} from './plan.js'
+import * as T from '../../vendor/three.module.js'
+import {RoundedBoxGeometry} from '../../vendor/RoundedBoxGeometry.js'
+import {fixed,furniture,footprints,walls,windows} from '../viewer/plan.js'
 export {T}
 export const scene=new T.Scene(),home=new T.Group(),roof=new T.Group(),outside=new T.Group()
 export const units=[home,roof]

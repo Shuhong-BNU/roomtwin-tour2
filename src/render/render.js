@@ -1,9 +1,9 @@
 import {T,scene,home,roof,outside,units,paintings,box,plane,P} from './kit.js'
-import {make} from './model.js'
-import {layOut} from './atlas.js'
+import {make} from '../scene/model.js'
+import {layOut} from '../viewer/atlas.js'
 import {shaders} from './materials.js'
-import {surfaces} from './source.js'
-import {furniture} from './plan.js'
+import {surfaces} from '../viewer/source.js'
+import {furniture} from '../viewer/plan.js'
 const loader=new T.TextureLoader()
 const v=new T.Vector3(),nor=new T.Matrix3()
 function combine(parts,material,root) {

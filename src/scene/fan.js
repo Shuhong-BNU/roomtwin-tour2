@@ -1,4 +1,4 @@
-import {T,spinners} from './kit.js'
+import {T,spinners} from '../render/kit.js'
 
 // The living-room fan is turning in the walkthrough. Integrate a short shutter
 // interval with copies of the actual pitched blades, sharing two instanced draws.

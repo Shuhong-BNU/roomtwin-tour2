@@ -1,4 +1,4 @@
-import {T,PI,P,palette as C,mat,wood,fabric,box,photo,cylinder,torus,tube,rod,group,solid,sphere,mesh,plane,pane,light,home,roof,outside,seeded,movable,spinners} from './kit.js'
+import {T,PI,P,palette as C,mat,wood,fabric,box,photo,cylinder,torus,tube,rod,group,solid,sphere,mesh,plane,pane,light,home,roof,outside,seeded,movable,spinners} from '../render/kit.js'
 const mahogany=wood(0x713325), cherry=wood(0x8b4430),redWood=wood(0x7c3521,.31),darkWood=wood(0x512018)
 const honey=wood(0xb86c36),nickel=mat(0xb9bdbd,.2,.85),ivory=mat(0xeeeae1,.29),brass=mat(0xc69860,.29,.72)
 const dark=mat(0x201e21,.34),aqua=fabric(0xb2c9c5)

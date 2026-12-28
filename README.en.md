@@ -38,3 +38,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Open [the local tour](http://127.0.0.1:8000/). The app, daylight and material textures load in parallel. Projection samples stream in groups as you look around. The progress bar reflects downloaded data and rendering stages. The roughly 35 MB video loads only when you open Footage. If startup fails, check connectivity and hardware acceleration, then retry.
 
 [Version history](https://github.com/Shuhong-BNU/roomtwin-tour2/tags) · [Three.js license](vendor/THREE-LICENSE.txt)
+
+### Repository layout
+
+The [viewer source](src/viewer/walk.js) connects [room geometry](src/scene/), [rendering](src/render/) and [styles](src/styles/). Third-party code and license notices live in [vendor](vendor/).
+
+This repository is a static release. The page runs the prebuilt tour.min.js with embedded styles in index.html. Editing the source copies alone will not update the live viewer. Regenerate the release from the authoring project and preserve the asset URLs.

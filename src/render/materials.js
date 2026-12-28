@@ -1,4 +1,4 @@
-import {sourceUniforms,projectShader} from './source.js'
+import {sourceUniforms,projectShader} from '../viewer/source.js'
 import {probeShader} from './probes.js'
 // A shared, colour-managed shader for all opaque surfaces. Diffuse irradiance is
 // integrated offline, while highlights and glazing respond to the actual eye.

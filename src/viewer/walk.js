@@ -1,15 +1,15 @@
-import {T,scene,home} from './kit.js'
+import {T,scene,home} from '../render/kit.js'
 import {getTrack,projector,footage} from './source.js'
-import {create} from './render.js'
+import {create} from '../render/render.js'
 import {rooms,which,step,order,nearest,clear,furniture} from './plan.js'
 import {route,distance} from './path.js'
 import {maps} from './maps.js'
 import {arrangement} from './furniture.js'
 import {$,icon,language,pressed,notice,button} from './controls.js'
-import {reflections} from './reflections.js'
-import {fan} from './fan.js'
-import {optics} from './optics.js'
-import {captureInteriors} from './probes.js'
+import {reflections} from '../render/reflections.js'
+import {fan} from '../scene/fan.js'
+import {optics} from '../render/optics.js'
+import {captureInteriors} from '../render/probes.js'
 
 const clamp=T.MathUtils.clamp
 const canvas=$('view')

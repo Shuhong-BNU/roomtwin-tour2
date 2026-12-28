@@ -1,6 +1,6 @@
 // Separate planar lightmap charts from curve samples. The same deterministic
 // layout runs at bake time and at load time, so no copy of the mesh is shipped.
-import {T,units,scene} from './kit.js'
+import {T,units,scene} from '../render/kit.js'
 const V=T.Vector3
 export const density=52, width=2048
 export function layOut(){

@@ -1,5 +1,5 @@
-import {T,PI,P,palette as C,mat,wood,fabric,box,photo,cylinder,glass,torus,tube,rod,group,solid,sphere,mesh,plane,pane,light,home,roof,scene,outside,seeded} from './kit.js'
-import {windows} from './plan.js'
+import {T,PI,P,palette as C,mat,wood,fabric,box,photo,cylinder,glass,torus,tube,rod,group,solid,sphere,mesh,plane,pane,light,home,roof,scene,outside,seeded} from '../render/kit.js'
+import {windows} from '../viewer/plan.js'
 const wall=mat(0xf2f0ea,.82,0,'plaster'),ceiling=mat(0xfaf8f4,.85,0,'ceiling')
 const stone=mat(0x8f705a,.27,0,'stone'),skirting=mat(0xc2b292,.36,0,'stone')
 const tile=mat(0xe4d5be,.28,0,'tile'),cold=mat(0xebe3cf,.25,0,'tile')

@@ -38,3 +38,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 打开 [本地漫游](http://127.0.0.1:8000/)。首屏并行下载程序、光照和实拍材质，投影样本会按视角分组加载，进度条结合下载量与渲染阶段更新。约 35 MB 的实拍视频仅在打开对照时请求。若启动失败，请检查网络和硬件加速后重试。
 
 [版本记录](https://github.com/Shuhong-BNU/roomtwin-tour2/tags) · [Three.js 许可证](vendor/THREE-LICENSE.txt)
+
+### 仓库结构
+
+从[漫游入口](src/viewer/walk.js)可以找到[房间建模](src/scene/)、[渲染](src/render/)和[样式](src/styles/)。第三方组件和许可见 [vendor](vendor/)。
+
+这是静态发布仓库。网页实际运行根目录的 tour.min.js，样式已嵌入 index.html。单独编辑源码副本不会改变线上画面。后续请从开发工程重新构建，并保留站点资源路径。
