@@ -1,14 +1,38 @@
-// No camera track, video, photographic textures or recorded colours on Pages.
-// Lightweight, fully procedural substitutes keep the same visual landmarks.
 import {T,paintings,plane,outside,seeded,P} from './kit.js'
-export const getTrack=()=>null
+export async function getTrack(){
+ const forward=new T.Vector3(0,0,-1)
+ const data=await fetch('./poses.json').then(r=>r.json())
+ const poses=data.samples.map(a=>{
+    const q=new T.Quaternion(...a.slice(4,8)).normalize()
+    const rot=new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationFromQuaternion(q))
+    const transform=new T.Matrix3().set(1,0,0,0,-1,0,0,0,-1).multiply(rot.transpose())
+    const pos=new T.Vector3(...a.slice(1,4))
+    return {n:a[0],time:a[0]/data.fps,pos,q,transform,available:!!a[8],look:forward.clone().applyQuaternion(q)}
+ })
+ const samples=poses.filter(p=>p.available),tmp=new T.Vector3()
+ function at(t){
+    let i=poses.findIndex(p=>p.time>=t)
+    if(i<=0)return i<0?poses.at(-1):poses[0]
+    const a=poses[i-1],b=poses[i],f=T.MathUtils.clamp((t-a.time)/(b.time-a.time),0,1)
+    return {pos:a.pos.clone().lerp(b.pos,f),q:a.q.clone().slerp(b.q,f),time:t}
+ }
+ function closest(position,look,available=false){
+   let best=-Infinity,result
+   for(const p of available?samples:poses){
+     const d=p.pos.distanceToSquared(position)
+     const a=1.-p.look.dot(look)
+     const score=-d-2.24*a
+     if(score>best){best=score;result=p}
+   }
+   return result
+ }
+ return {poses,samples,at,closest,focus:data.focus,fps:data.fps,observed:false}
+}
+
 export const projector=()=>null
 export function sourceUniforms(){return {observed:{value:0}}}
 export const projectShader='vec3 reproject(vec3 c, vec3 p, vec3 n, vec3 eye, int style){return c;}'
-export function footage(){
- const noop=()=>{}
- return {toggle:noop,sync:noop,tick:noop,visible:()=>false,independent:noop,language:noop}
-}
+export {footage} from './film.js'
 function illustration(w,h,draw){
  const el=document.createElement('canvas')
  el.width=w;el.height=h
